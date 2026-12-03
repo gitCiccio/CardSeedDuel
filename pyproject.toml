@@ -21,6 +21,10 @@ neurosymbolic = [
     "deepproblog==2.1.0",
     "problog==2.3.0",
 ]
+# Figures of scripts/plot_comparison.py (the comparison itself needs only the standard library).
+plots = [
+    "matplotlib==3.11.2",
+]
 
 [project.scripts]
 card-inspect = "card_suit_duel.data.inspection:main"
