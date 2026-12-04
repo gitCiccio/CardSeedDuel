@@ -28,6 +28,7 @@ Entrambi gli approcci condividono identico preprocessing (`64×64`), `CardTensor
 Fonte: [Cards Image Dataset - Classification (Kaggle)](https://www.kaggle.com/datasets/gpiosenka/cards-image-datasetclassification), collocato in `data/raw/` (`8.154` immagini valide, scartata la riga mancante `train/ace of clubs/output` presente in `cards.csv`).
 
 La pipeline riproducibile (`configs/preparation.json`) esegue in sequenza:
+
 1. **Validazione** dei percorsi e dei metadati;
 2. **Filtraggio** dei soli 3 semi ammessi (`6.072` carte);
 3. **Deduplicazione esatta** (`6.071` carte uniche, 0 duplicati cross-split);
@@ -70,8 +71,7 @@ CardSeedDuel/
     |-- CardSeedDuel_resoconto_esperimenti.md
     |-- DEEPPROBLOG_APPROACH_A.md
     |-- BASELINE_APPROACH_B.md
-    |-- dataset_schema.md
-    `-- archive_data_pipeline/           # Report dettagliati F2.4-F2.10 della pipeline dati
+    `-- dataset_schema.md
 ```
 
 ---
@@ -125,12 +125,14 @@ Configurazione comune su CPU (`30` epoche, `64×64`, `batch_size=64`, `lr=1e-3`,
 | **100%** (`30k`) | 0.8728 ± 0.0174 | **0.8790 ± 0.0186** | -0.0062 | 9939.7 s / 909.7 s (`10.93×`) | 7.67 / 0.49 (`15.56×`) | 0.9333 ± 0.0103 |
 
 ### Principali evidenze
+
 - **Data efficiency e stabilità:** con il 20% dei dati DeepProbLog supera la baseline di **+16.5 punti** di Macro-F1 con varianza ~8.5× inferiore e ~41% di parametri in meno (`44k` vs `75k`).
 - **Convergenza al 100% e collo di bottiglia visivo:** con tutto il dataset la baseline colma il divario; l'analisi per combinazione di semi mostra che l'errore residuo di entrambi gli approcci si concentra sui semi neri (`clubs` vs `spades`, `79–82%`), mentre `hearts_vs_hearts` sfiora il `99%`.
 - **Simmetria ciclica dei semi:** conoscendo solo l'esito del duello, `SuitNet` apprende la classificazione dei semi con accuratezza `92.8%–93.3%` *a meno della rotazione ciclica* (`Hearts → Clubs → Spades → Hearts`).
 - **Trade-off computazionale:** l'inferenza esatta via ProbLog/SDD comporta un costo ~11× maggiore in training e ~16× in inferenza rispetto alla rete puramente neurale.
 
 Per tabelle complete, grafici e dettagli per seed vedere:
+
 - [results/comparison/20261203T112448Z_test_d60bd8e6/comparison.md](results/comparison/20261203T112448Z_test_d60bd8e6/comparison.md)
 - [docs/CardSeedDuel_resoconto_esperimenti.md](docs/CardSeedDuel_resoconto_esperimenti.md)
 - [docs/DEEPPROBLOG_APPROACH_A.md](docs/DEEPPROBLOG_APPROACH_A.md) | [docs/BASELINE_APPROACH_B.md](docs/BASELINE_APPROACH_B.md) | [docs/dataset_schema.md](docs/dataset_schema.md)
