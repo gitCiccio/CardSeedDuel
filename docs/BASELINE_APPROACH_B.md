@@ -1,6 +1,6 @@
-# Approccio B — Baseline Neurale (`feature/baseline`)
+# Approccio B — Baseline Neurale
 
-Questo documento descrive la struttura software, le scelte architetturali e il protocollo operativo dei moduli sviluppati nel branch `feature/baseline` per l'**Approccio B (Baseline puramente neurale)** e i mattoni condivisi con l'**Approccio A (DeepProbLog)**.
+Questo documento descrive la struttura software, le scelte architetturali e il protocollo operativo dei moduli per l'**Approccio B (Baseline puramente neurale)** e i componenti condivisi con l'**Approccio A (DeepProbLog)**.
 
 ---
 
@@ -29,8 +29,7 @@ CardSeedDuel/
 |-- tests/
 |   `-- test_baseline.py       # Test unitari su architetture, SuitNet, cache, hardware, metriche e trainer
 `-- docs/
-    |-- BASELINE_APPROACH_B.md # Questo documento
-    `-- SCHEMA_APPROCCI_A_E_B.md
+    `-- BASELINE_APPROACH_B.md # Questo documento
 ```
 
 *(Nessun file della cartella `src/card_suit_duel/data/` di Franco è stato modificato).*
@@ -106,14 +105,6 @@ flowchart LR
 
 ---
 
-## 6. Stato degli Esperimenti (20% / 50% / 100%, solo Validation)
+## 6. Stato degli Esperimenti (20% / 50% / 100%)
 
-Tutti i run esplorativi riportati finora hanno mantenuto **`test_evaluated: false`** (test set mai toccato, `image_size=64×64`, `batch_size=64`, `lr=0.001`, CPU):
-
-| Frazione Train | Configurazione esplorativa | Best Valid Macro-F1 | Note tempi / diagnostica |
-| :---: | :--- | :---: | :--- |
-| **20%** (`6k` coppie) | `25` epoche, **3 seed (`0, 1, 2`)** | **`0.7626 ± 0.0300`** *(best `0.8046`)* | `cache_seconds = 8.83 s` (unica), train medio `49.1 s`, inferenza `0.161 ms/coppia`; errore residuo su `clubs` vs `spades` (`~67%–69%`) |
-| **50%** (`15k` coppie) | `25` epoche, seed `42` | **`0.8516`** *(ep. 24)* | Curva di scalabilità netta rispetto al 20% |
-| **100%** (`30k` coppie) | `15` epoche, seed `42` | **`0.9207`** *(ep. 11)* | `cache_seconds = 11.06 s`, train `182.6 s` (`~12.2 s/ep.`) |
-
-I **risultati finali sul test set** verranno eseguiti e registrati **una sola volta** sui tre subset **`20% / 50% / 100%`** con `--evaluate-test` dopo aver concordato la configurazione definitiva con l'Approccio A.
+La valutazione finale su tutti e tre i sottoinsiemi (`20% / 50% / 100% × seed 0, 1, 2`, 30 epoche, `64×64`, `batch_size=64`, `lr=0.001`, CPU, `--evaluate-test`) è stata completata insieme all'Approccio A. I risultati completi per seed e le tabelle aggregate sono riportati in [CardSeedDuel_resoconto_esperimenti.md](CardSeedDuel_resoconto_esperimenti.md) e in [comparison.md](../results/comparison/20261203T112448Z_test_d60bd8e6/comparison.md).

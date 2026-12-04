@@ -1,8 +1,8 @@
-# Approccio A — DeepProbLog (`feature/deepproblog`)
+# Approccio A — DeepProbLog
 
-Questo documento descrive cosa è stato implementato nel branch `feature/deepproblog` per l'**Approccio A (neuro-simbolico con DeepProbLog)**: il programma logico, l'adattatore tra le coppie preparate e DeepProbLog, il trainer, lo script di training e i test.
+Questo documento descrive l'implementazione dell'**Approccio A (neuro-simbolico con DeepProbLog)**: il programma logico, l'adattatore tra le coppie preparate e DeepProbLog, il trainer, lo script di training e i test.
 
-Il branch parte da `feature/baseline` e riusa i suoi mattoni condivisi (`CardEncoder`, `SuitNet`, `CardTensorCache`, metriche e blocco hardware), così A e B hanno **la stessa capacità visiva, lo stesso preprocessing e le stesse metriche**.
+Riusa i mattoni condivisi con la Baseline (`CardEncoder`, `SuitNet`, `CardTensorCache`, metriche e blocco hardware), così A e B hanno **la stessa capacità visiva, lo stesso preprocessing e le stesse metriche**.
 
 ---
 
@@ -31,7 +31,7 @@ CardSeedDuel/
 |-- scripts/
 |   `-- train_deepproblog.py         # CLI gemella di train_baseline.py (--evaluate-test OFF di default)
 |-- tests/
-|   `-- test_deepproblog.py          # 6 test: regole vs oracolo, query, inferenza esatta, training, diagnostica semi
+|   `-- test_deepproblog.py          # 7 test: regole vs oracolo, query, inferenza esatta, training, diagnostica semi
 |-- docs/
 |   `-- DEEPPROBLOG_APPROACH_A.md    # Questo documento
 `-- pyproject.toml                   # Nuovo extra "neurosymbolic": deepproblog==2.1.0, problog==2.3.0
@@ -180,23 +180,10 @@ La ripresa riproduce la stessa traiettoria di una run senza interruzioni (verifi
 | `test_fit_deepproblog_reduces_validation_loss` | Su 9 coppie sintetiche il training riduce la loss, salva il checkpoint e conta i parametri di `SuitNet`. |
 | `test_rotated_suit_naming_is_recognized` | La diagnostica riconosce una percezione corretta ma con nomi ruotati. |
 
-L'intera suite del progetto (240 test) passa.
+L'intera suite del progetto (252 test, inclusi i 7 test dedicati a DeepProbLog) passa.
 
 ---
 
-## 10. Stato e prossimi passi
+## 10. Stato degli Esperimenti
 
-**Fatto:** programma logico, adattatore, trainer, script, test e uno smoke run sui dati reali (20%, 20 batch di train, 2 batch di valid), che gira dall'inizio alla fine e scrive il `summary.json`.
-
-**Costo computazionale (stima dallo smoke run, CPU condivisa con un altro training):**
-- circa 12 ms per coppia in training e circa 7 ms per coppia in valutazione;
-- quindi circa 1,5 minuti per epoca al 20% e circa 6 minuti per epoca al 100%;
-- con 25 epoche: circa 40 minuti per un run al 20% e circa 2,5 ore per uno al 100%; la griglia completa 20/50/100 × 3 seed richiederebbe circa 14 ore.
-
-Sono stime grezze da misurare di nuovo a CPU libera. Il tempo di training più alto rispetto alla baseline è comunque un risultato da riportare nel confronto A vs B.
-
-**Da fare:**
-1. Concordare con Simone, che ha in carico l'Approccio A, questa implementazione e la divisione del lavoro restante.
-2. Fissare insieme all'Approccio B risoluzione (64×64), batch, lr ed epoche, scegliendo solo sul validation.
-3. Eseguire la griglia 20% / 50% / 100% × seed 0, 1, 2 (solo train e valid).
-4. Eseguire `--evaluate-test` **una sola volta** a configurazione bloccata, per A e B.
+La griglia sperimentale completa (`20% / 50% / 100% × seed 0, 1, 2`, 30 epoche, `64×64`, `batch_size=64`, `lr=0.001`, CPU, `--evaluate-test`) è stata eseguita sullo stesso hardware della Baseline. I risultati dettagliati per seed e le tabelle/grafici comparativi sono disponibili in [CardSeedDuel_resoconto_esperimenti.md](CardSeedDuel_resoconto_esperimenti.md) e in [comparison.md](../results/comparison/20261203T112448Z_test_d60bd8e6/comparison.md).
