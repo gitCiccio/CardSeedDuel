@@ -131,7 +131,15 @@ Configurazione comune su CPU (`30` epoche, `64×64`, `batch_size=64`, `lr=1e-3`,
 - **Simmetria ciclica dei semi:** conoscendo solo l'esito del duello, `SuitNet` apprende la classificazione dei semi con accuratezza `92.8%–93.3%` *a meno della rotazione ciclica* (`Hearts → Clubs → Spades → Hearts`).
 - **Trade-off computazionale:** l'inferenza esatta via ProbLog/SDD comporta un costo ~11× maggiore in training e ~16× in inferenza rispetto alla rete puramente neurale.
 
-Per tabelle complete, grafici e dettagli per seed vedere:
+### Grafici Principali
+
+![Macro-F1 sul test vs dati di training](results/comparison/20261203T112448Z_test_d60bd8e6/figures/macro_f1_vs_percentage.png)
+
+![Tempo di training (30 epoche)](results/comparison/20261203T112448Z_test_d60bd8e6/figures/training_time.png)
+
+![Accuracy per combinazione di semi](results/comparison/20261203T112448Z_test_d60bd8e6/figures/per_suit_combination.png)
+
+Per tabelle complete, grafici aggiuntivi (`inference_time.png`, `learning_curves_*.png`) e dettagli per seed vedere:
 
 - [results/comparison/20261203T112448Z_test_d60bd8e6/comparison.md](results/comparison/20261203T112448Z_test_d60bd8e6/comparison.md)
 - [docs/CardSeedDuel_resoconto_esperimenti.md](docs/CardSeedDuel_resoconto_esperimenti.md)
