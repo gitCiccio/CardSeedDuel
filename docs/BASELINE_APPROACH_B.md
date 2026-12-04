@@ -9,6 +9,7 @@ Questo documento descrive la struttura software, le scelte architetturali e il p
 Date due immagini di carte $(I_1, I_2)$, il modello predice direttamente l'esito del duello tra le 3 classi condivise in `OUTCOME_CLASSES` (`0: p1_win`, `1: p2_win`, `2: draw`) **senza conoscere a priori le regole del gioco** e **senza ricevere alcuna supervisione sui semi delle singole carte**.
 
 La rete deve quindi apprendere dai soli esempi $(I_1, I_2, \text{outcome})$:
+
 1. **La percezione visiva** (distinguere Cuori, Fiori e Picche ignorando il rango della carta).
 2. **La regola relazionale ciclica** ($\text{Hearts} > \text{Clubs} > \text{Spades} > \text{Hearts}$ e semi uguali $\to \text{Draw}$).
 
@@ -54,10 +55,12 @@ flowchart LR
 ```
 
 ### 3.1 `CardEncoder`, `SuitClassifier` e `SuitNet` (`src/card_suit_duel/models/encoder.py`)
+
 * **`CardEncoder`:** adatta l'encoder del **Lab 03** da 1 a **3 canali RGB**, applica `(images - 0.5) / 0.5` e termina con `AdaptiveAvgPool2d((4, 4))` → vettore di **`256` feature** per qualsiasi risoluzione ($\ge 28 \times 28$).
 * **`SuitClassifier` & `SuitNet` (pronti per l'Approccio A):** usano esattamente `CardEncoder` seguito da `256 -> 120 -> ReLU -> 84 -> ReLU -> 3` + **`Softmax(dim=1)`** sulle 3 classi in `SUIT_CLASSES` (`hearts, clubs, spades`), identici a `MNIST_Classifier` e `MNIST_Net` del Lab 03.
 
 ### 3.2 `BaselineDuelNet` (`src/card_suit_duel/models/baseline.py`)
+
 * Applica la stessa istanza di `CardEncoder` a `first_image` e `second_image` (pesi condivisi), concatena `[x1, x2]` (`512` feature) e li passa alla testa `512 -> 120 -> ReLU -> 84 -> ReLU -> 3` (logits grezzi per `nn.CrossEntropyLoss`).
 * **Parametri allenabili:** **`74.851`**.
 
@@ -66,12 +69,14 @@ flowchart LR
 ## 4. Cache Pre-caricata, Misure dei Tempi e Hardware (`baseline_trainer.py` e `metrics.py`)
 
 ### 4.1 `CardTensorCache` e `CachedCardPairDataset`
+
 * **`CardTensorCache`** è una cache in RAM condivisibile **identica** tra Approccio A (`CardImages`) e Approccio B (`CachedCardPairDataset`), garantendo stessa decodifica, stesso resize e stessa normalizzazione.
 * Prima dell'inizio del training, `scripts/train_baseline.py` chiama `prewarm_cache()` su `train` e `valid` e registra il tempo separatamente nel `summary.json` sotto **`cache_seconds`** (`cache_details.train_seconds`, `cache_details.valid_seconds`, `cache_details.test_seconds`).
 * In questo modo `elapsed_seconds` di ogni epoca e `total_training_seconds` misurano **solo forward, backward e aggiornamento pesi**, senza l'overhead di decodifica JPEG nella prima epoca.
 * Se `device` è `cuda`, `_sync_device()` invoca **`torch.cuda.synchronize(device)`** prima e dopo la misura temporale.
 
 ### 4.2 Blocco `hardware`, Diagnostica e Metriche (`metrics.py`)
+
 * `collect_hardware_info(device)` registra nel `summary.json`: `device`, `platform`, `processor`, `python_version`, `cpu_count`, `torch_num_threads`, `torch_version`, `cuda_available`, `cuda_version` e `gpu_name`.
 * `compute_classification_metrics`, `compute_suit_pair_accuracy` (diagnostica post-hoc sulle 9 combinazioni di semi senza mai esporre i semi al training), `aggregate_metric_runs` (media/std multi-seed), `ms_per_pair` (velocità di inferenza) e `count_trainable_parameters` sono riutilizzabili identici da Approccio A e B.
 * `fit_baseline` supporta anche `patience: int | None = None` (early stopping opzionale, disattivato di default).
@@ -83,11 +88,13 @@ flowchart LR
 > ⚠️ **Regola metodologica sul Test Set:** di default `scripts/train_baseline.py` **non carica né valuta il test set** (`--evaluate-test` è disattivo di default). Dimensione delle immagini, numero di epoche e iperparametri vanno scelti **esclusivamente su `valid`** (e concordati con Approccio A). Il flag `--evaluate-test` va attivato **una sola volta a fine lavoro** per la valutazione finale sui 3 subset `20% / 50% / 100%` con configurazione identica.
 
 ### Eseguire i test unitari
+
 ```powershell
 .venv\Scripts\python.exe -B -m unittest discover -s tests -p "test_*.py"
 ```
 
 ### Tuning / sviluppo (solo `train` e `valid`, test NON toccato)
+
 ```powershell
 # Singolo seed
 .venv\Scripts\python.exe scripts\train_baseline.py --percentage 20 --image-size 64 --epochs 25 --batch-size 64 --lr 0.001 --seed 42
@@ -97,6 +104,7 @@ flowchart LR
 ```
 
 ### Valutazione finale (una sola volta, a configurazione concordata con Approccio A)
+
 ```powershell
 .venv\Scripts\python.exe scripts\train_baseline.py --percentage 20  --image-size 64 --epochs <N> --batch-size 64 --lr 0.001 --seed 42 --evaluate-test
 .venv\Scripts\python.exe scripts\train_baseline.py --percentage 50  --image-size 64 --epochs <N> --batch-size 64 --lr 0.001 --seed 42 --evaluate-test
