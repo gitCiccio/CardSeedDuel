@@ -4,7 +4,7 @@
 Il costruttore rifiuta valori non conformi con `MetadataError`; non legge il disco.
 
 | Campo | Contratto |
-|---|---|
+| --- | --- |
 | `image_id` | Stringa non vuota, uguale a `path` nello schema attuale |
 | `path` | Percorso relativo normalizzato a `data/raw/`, con `/`, senza `..` |
 | `split` | Enum `DatasetSplit`: train, valid, test; coincide con la prima parte del percorso |
@@ -37,7 +37,7 @@ duello. Joker ha etichetta `joker`, rank `xxx` e seme `None`.
 ## Ordine condiviso delle classi
 
 | Indice | Seme | Esito |
-|---:|---|---|
+| ---: | --- | --- |
 | 0 | hearts | p1_win |
 | 1 | clubs | p2_win |
 | 2 | spades | draw |
