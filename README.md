@@ -68,7 +68,7 @@ CardSeedDuel/
 |   `-- comparison/20261203T112448Z_test_d60bd8e6/  # Tabelle e grafici del confronto finale
 `-- docs/
     |-- CardSeedDuelAssignment_DeepProbLog.pdf
-    |-- CardSeedDuel_resoconto_esperimenti.md
+    |-- resoconto_esperimenti.md
     |-- DEEPPROBLOG_APPROACH_A.md
     |-- BASELINE_APPROACH_B.md
     `-- dataset_schema.md
@@ -142,5 +142,5 @@ Configurazione comune su CPU (`30` epoche, `64×64`, `batch_size=64`, `lr=1e-3`,
 Per tabelle complete, grafici aggiuntivi (`inference_time.png`, `learning_curves_*.png`) e dettagli per seed vedere:
 
 - [results/comparison/20261203T112448Z_test_d60bd8e6/comparison.md](results/comparison/20261203T112448Z_test_d60bd8e6/comparison.md)
-- [docs/CardSeedDuel_resoconto_esperimenti.md](docs/CardSeedDuel_resoconto_esperimenti.md)
+- [docs/resoconto_esperimenti.md](docs/resoconto_esperimenti.md)
 - [docs/DEEPPROBLOG_APPROACH_A.md](docs/DEEPPROBLOG_APPROACH_A.md) | [docs/BASELINE_APPROACH_B.md](docs/BASELINE_APPROACH_B.md) | [docs/dataset_schema.md](docs/dataset_schema.md)

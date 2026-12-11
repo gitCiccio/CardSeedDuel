@@ -72,7 +72,7 @@ e simmetricamente per `p2_win`. Un test confronta questi valori, calcolati a man
 
 ## 4. Rete neurale
 
-È la `SuitNet` già presente in `encoder.py` (branch `feature/baseline`), fedele a `MNIST_Net` del **Lab 03**:
+È la `SuitNet` definita in `encoder.py` (architettura convoluzionale in stile LeNet con testa `Softmax` sui 3 semi):
 
 `CardEncoder` (normalizzazione `[-1, 1]` → `Conv(3,6,5)` → `MaxPool` → `ReLU` → `Conv(6,16,5)` → `MaxPool` → `ReLU` → `AdaptiveAvgPool(4×4)` = 256 feature) → `256 → 120 → ReLU → 84 → ReLU → 3` → `Softmax(dim=1)`.
 
@@ -84,13 +84,13 @@ L'encoder è la **stessa classe** usata da `BaselineDuelNet` nell'Approccio B. L
 
 ### 5.1 `DuelQueries`
 
-Converte le `CardPair` caricate con `load_pairs` (pipeline del PR #18) in query DeepProbLog:
+Converte le `CardPair` caricate con `load_pairs` in query DeepProbLog:
 
 ```text
 duel(tensor(train(a)), tensor(train(b)), p1_win)    con sostituzione {a: 17, b: 342}
 ```
 
-- Gli indici delle immagini sono passati **tramite sostituzione**, come nell'esempio MNIST-addition di DeepProbLog. Tutte le query con lo stesso esito hanno quindi la stessa struttura e l'`ExactEngine` (con `cache=True`) compila **un solo circuito aritmetico per esito**, cioè 3 compilazioni in tutto.
+- Gli indici delle immagini sono passati **tramite sostituzione**. Tutte le query con lo stesso esito hanno quindi la stessa struttura e l'`ExactEngine` (con `cache=True`) compila **un solo circuito aritmetico per esito**, cioè 3 compilazioni in tutto.
 - Rifiuta le coppie che non appartengono allo split dichiarato (nessuna immagine di valid o test può finire nel train).
 - `cards` restituisce le carte uniche nell'ordine di prima comparsa: la posizione coincide con l'indice usato nelle query.
 
@@ -201,4 +201,4 @@ L'intera suite del progetto (252 test, inclusi i 7 test dedicati a DeepProbLog) 
 
 ## 10. Stato degli Esperimenti
 
-La griglia sperimentale completa (`20% / 50% / 100% × seed 0, 1, 2`, 30 epoche, `64×64`, `batch_size=64`, `lr=0.001`, CPU, `--evaluate-test`) è stata eseguita sullo stesso hardware della Baseline. I risultati dettagliati per seed e le tabelle/grafici comparativi sono disponibili in [CardSeedDuel_resoconto_esperimenti.md](CardSeedDuel_resoconto_esperimenti.md) e in [comparison.md](../results/comparison/20261203T112448Z_test_d60bd8e6/comparison.md).
+La griglia sperimentale completa (`20% / 50% / 100% × seed 0, 1, 2`, 30 epoche, `64×64`, `batch_size=64`, `lr=0.001`, CPU, `--evaluate-test`) è stata eseguita sullo stesso hardware della Baseline. I risultati dettagliati per seed e le tabelle/grafici comparativi sono disponibili in [resoconto_esperimenti.md](resoconto_esperimenti.md) e in [comparison.md](../results/comparison/20261203T112448Z_test_d60bd8e6/comparison.md).

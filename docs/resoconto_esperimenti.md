@@ -9,12 +9,11 @@ Documento di riepilogo sugli esperimenti finali eseguiti: cosa è stato lanciato
 
 - **Approccio A – DeepProbLog**: completato. 3 seed (0, 1, 2) × 3 percentuali di training (20/50/100%) = 9 run, tutti con valutazione sul test set.
 - **Approccio B – Baseline neurale**: completato. 3 seed × 3 percentuali, con valutazione sul test set (run del 28/11). Esistono anche i run del 26/11 solo-validazione, identici ma senza test.
-- La consegna (punto 4 "Experiments & Comparison") chiede accuracy e F1 sul test set per entrambi i modelli, confronto dei tempi di training/efficienza e ripetizione con 20/50/100% del training tenendo fissi validation e test. Tutti i numeri necessari sono disponibili e aggregati in `results/comparison/20261203T112448Z_test_d60bd8e6/`.
-- **Prossimo passo**: preparazione delle slide (8–12) entro il 18 dicembre.
+- La consegna (punto 4 "Experiments & Comparison") chiede accuracy e F1 sul test set per entrambi i modelli, confronto dei tempi di training/efficienza e ripetizione con 20/50/100% del training tenendo fissi validation e test. Tutti i numeri sono aggregati in `results/comparison/20261203T112448Z_test_d60bd8e6/`.
 
 ## 2. Dove sono i risultati
 
-> **Attenzione**: la cartella `results/runs/` è esclusa da git, quindi chi fa solo pull del repository **non** ha i pesi e i `summary.json` grezzi dei singoli run (condivisi separatamente tramite archivio `CardSeedDuel_results_2026-11-28.zip`). Le tabelle e i grafici aggregati del confronto finale sono invece versionati in `results/comparison/20261203T112448Z_test_d60bd8e6/`.
+> **Nota:** la cartella `results/runs/` è esclusa da Git per via della dimensione dei checkpoint `.pt`; le tabelle e i grafici aggregati del confronto finale sono versionati in `results/comparison/20261203T112448Z_test_d60bd8e6/`.
 
 Percorsi relativi alla root del repository:
 
@@ -48,7 +47,7 @@ Percorsi relativi alla root del repository:
 | `20261126T175925Z_p50_8c17efb8` | 50 | 0, 1, 2 | No (solo validazione) | `baseline_valid_p50.log` |
 | `20261126T183111Z_p100_0c82ba8c` | 100 | 0, 1, 2 | No (solo validazione) | `baseline_valid_p100.log` |
 
-I run del 26/11 e del 28/11 hanno Valid Macro-F1 ed epoca migliore identici seed per seed: il training della baseline è riproducibile. Per il confronto finale usare i run del **28/11** (quelli con il test).
+I run del 26/11 e del 28/11 hanno Valid Macro-F1 ed epoca migliore identici seed per seed: il training della baseline è riproducibile. Il confronto finale in `results/comparison/20261203T112448Z_test_d60bd8e6/` utilizza i run del **28/11** con valutazione sul test.
 
 ## 3. Procedimento
 
@@ -70,7 +69,7 @@ Il test set ha 1 000 coppie per esito e ~333 per combinazione di semi, costruite
 
 - Immagini 64×64, batch 64, learning rate 1e-3, 30 epoche, nessun early stopping, seed 0, 1, 2.
 - Selezione del modello: epoca con il miglior Valid Macro-F1; quel checkpoint viene valutato sul test.
-- Statistiche sui seed: media ± deviazione standard **campionaria** (n−1) sui 3 seed (convenzione del gruppo, vedi §4.1).
+- Statistiche sui seed: media ± deviazione standard **campionaria** (n−1) sui 3 seed (vedi §4.1).
 - Hardware: solo CPU (Intel, 8 core, 4 thread torch), Windows 11, Python 3.13, torch 2.15 CPU. Nessuna GPU.
 - DeepProbLog: ExactEngine, SuitNet come predicato neurale `suit/2`, programma logico `src/card_suit_duel/logic/card_duel.pl`; 44 131 parametri allenabili.
 - Baseline: rete puramente neurale sulle due immagini; 74 851 parametri allenabili.
@@ -103,7 +102,7 @@ Baseline, tutti e tre i seed in un lancio:
 | 100 | **0.8790 ± 0.0186** | 0.8728 ± 0.0174 | 0.9174 ± 0.0045 | 0.9207 ± 0.0251 |
 
 - Test Accuracy e Test Macro-F1 coincidono alla terza cifra (test bilanciato sui tre esiti).
-- **Deviazione standard – convenzione adottata: campionaria (n−1)**, da usare ovunque (tabelle, barre d'errore dei grafici, testo delle slide). Con 3 seed è la stima corretta della variabilità.
+- **Deviazione standard campionaria (n−1):** usata in tutte le tabelle e i grafici come stima corretta della variabilità su 3 seed.
 - Attenzione: i log e il `summary.json` aggregato della baseline riportano invece quella di popolazione (n), più piccola di circa il 18% (es. Valid ±0.0227 invece di ±0.0278 a p20). Lo script `scripts/compare_results.py` ricalcola tutto dai `summary.json` dei singoli seed secondo la convenzione campionaria.
 
 ### 4.2 Tempi e costo computazionale (media su 3 seed)
@@ -153,10 +152,3 @@ Inferenza sul test: baseline ~0.46–0.50 ms per coppia; DeepProbLog ~7.1–8.3 
 - **Costo**: DeepProbLog è circa 10 volte più lento in training e circa 15 volte in inferenza, per la valutazione logica (inferenza esatta) di ogni query.
 - **Valid vs test**: DeepProbLog non migliora sul test da 50% a 100% (~0.87) e il seed migliore in validazione non è il migliore sul test; il test ha solo 195 immagini distinte, quindi poche immagini difficili pesano molto.
 - DeepProbLog p100 seed 0 ha l'epoca migliore all'ultima (30): poteva forse migliorare ancora con più epoche.
-
-## 6. Riepilogo completamento
-
-- [x] Condividere lo zip della cartella `results/` con il gruppo (non è nel repository).
-- [x] Produrre tabella e grafici finali del confronto (`scripts/compare_results.py`, `scripts/plot_comparison.py`) in `results/comparison/20261203T112448Z_test_d60bd8e6/`.
-- [x] Convenzione per la deviazione standard: campionaria (n−1).
-- [ ] Preparare le slide (8–12): teoria DeepProbLog, metodi, risultati, confronto. Scadenza consegna e presentazione: **18 dicembre**.

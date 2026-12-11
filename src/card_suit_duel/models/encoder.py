@@ -1,4 +1,4 @@
-"""LeNet-style convolutional encoder and SuitNet faithful to Lab 03."""
+"""LeNet-style convolutional encoder and SuitNet shared across Approaches A and B."""
 
 import torch
 from torch import Tensor, nn
@@ -35,9 +35,9 @@ def _require_image_batch(images: Tensor, *, name: str = "images") -> None:
 
 
 class CardEncoder(nn.Module):
-    """LeNet-style convolutional encoder from Lab 03 adapted for 3-channel RGB cards.
+    """LeNet-style convolutional encoder for 3-channel RGB card images.
 
-    Applies the Lab 03 normalization (pixel - 0.5) / 0.5 to center inputs in [-1, 1],
+    Applies (pixel - 0.5) / 0.5 normalization to center inputs in [-1, 1],
     followed by two 5x5 convolutional + 2x2 max-pooling stages (3 -> 6 -> 16 channels)
     and adaptive pooling to 4x4 so the flattened vector has size 16 * 4 * 4 = 256.
     Both Approach A (SuitNet) and Approach B (BaselineDuelNet) use this exact
@@ -68,7 +68,7 @@ class CardEncoder(nn.Module):
     def forward(self, images: Tensor) -> Tensor:
         """Extract flattened features [B, feature_dim] from [B, 3, H, W] images."""
         _require_image_batch(images, name="images")
-        # Normalize [0, 1] -> [-1, 1] as in Lab 03: transforms.Normalize((0.5,), (0.5,))
+        # Center [0, 1] pixel values into [-1, 1]
         x = (images - 0.5) / 0.5
         x = self.encoder(x)
         x = x.view(-1, self.size)
@@ -76,7 +76,7 @@ class CardEncoder(nn.Module):
 
 
 class SuitClassifier(nn.Module):
-    """Fully-connected MLP head (256 -> 120 -> 84 -> 3) with Softmax(dim=1), as in Lab 03."""
+    """Fully-connected MLP head (256 -> 120 -> 84 -> 3) with Softmax(dim=1)."""
 
     def __init__(self, n: int = len(SUIT_CLASSES), size: int = 16 * 4 * 4) -> None:
         super().__init__()
@@ -99,7 +99,7 @@ class SuitClassifier(nn.Module):
 
 
 class SuitNet(nn.Module):
-    """Single-card suit network for Approach A (DeepProbLog), faithful to MNIST_Net (Lab 03).
+    """Single-card suit network for Approach A (DeepProbLog).
 
     Combines the shared CardEncoder (256 features with [-1, 1] normalization) and
     SuitClassifier (256 -> 120 -> 84 -> 3 + Softmax(dim=1)) over SUIT_CLASSES

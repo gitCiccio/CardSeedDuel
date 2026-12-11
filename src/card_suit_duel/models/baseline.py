@@ -1,4 +1,4 @@
-"""Purely neural baseline model (Approach B) following Lab 03's CNN+MLP structure."""
+"""Purely neural baseline model (Approach B) with a shared LeNet-style CNN encoder."""
 
 import torch
 from torch import Tensor, nn
@@ -28,10 +28,10 @@ class BaselineDuelNet(nn.Module):
     """End-to-end Siamese neural network predicting duel outcomes from two card images.
 
     Reuses the exact same CardEncoder backbone as SuitNet (Approach A):
-    1. Shared LeNet-style CardEncoder (Lab 03: Conv2d(3,6,5) -> MaxPool -> ReLU ->
+    1. Shared LeNet-style CardEncoder (Conv2d(3,6,5) -> MaxPool -> ReLU ->
        Conv2d(6,16,5) -> MaxPool -> ReLU -> 16*4*4 = 256 features per card).
     2. Concatenation of the two card feature vectors [x1, x2] (512 features).
-    3. MLP classifier head following the Lab 03 hidden widths (512 -> 120 -> ReLU ->
+    3. MLP classifier head (512 -> 120 -> ReLU ->
        84 -> ReLU -> 3 outcome logits for nn.CrossEntropyLoss).
     """
 
